@@ -157,7 +157,6 @@ public class DurabititinaConfigScreen extends Screen {
       gfx.fill(width - 6, barY, width - 2, barY + barH, 0xAAFFFFFF);
     }
 
-    // super.render の代わりに自前で widget を描画
     for (var widget : renderables) {
       widget.render(gfx, mouseX, mouseY, partialTick);
     }
