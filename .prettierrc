@@ -1,0 +1,20 @@
+{
+  "tabWidth": 2,
+  "useTabs": false,
+  "printWidth": 120,
+  "overrides": [
+    {
+      "files": "*.java",
+      "options": {
+        "parser": "java",
+        "plugins": ["prettier-plugin-java"]
+      }
+    },
+    {
+      "files": ["*.json", "*.mcmeta"],
+      "options": {
+        "parser": "json"
+      }
+    }
+  ]
+}
