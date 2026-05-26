@@ -1,45 +1,39 @@
 package dev.i14a.durabititina;
 
 import com.mojang.logging.LogUtils;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.fml.ModLoadingContext;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.config.ModConfig;
-import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
-import net.minecraftforge.fml.event.lifecycle.FMLLoadCompleteEvent;
-import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.config.ModConfig;
+import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.neoforged.fml.event.lifecycle.FMLLoadCompleteEvent;
+import net.neoforged.neoforge.common.NeoForge;
 import org.slf4j.Logger;
 
 @Mod(DurabititinaMod.MODID)
 public class DurabititinaMod {
-    public static final String MODID = "durabititina";
-    private static final Logger LOGGER = LogUtils.getLogger();
 
-    public DurabititinaMod() {
-        ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, DurabititinaConfig.SPEC, "durabititina-common.toml");
+  public static final String MODID = "durabititina";
+  private static final Logger LOGGER = LogUtils.getLogger();
 
-        var bus = FMLJavaModLoadingContext.get().getModEventBus();
-        bus.addListener(this::onLoadComplete);
-        bus.addListener(this::onClientSetup);
+  public DurabititinaMod(IEventBus modEventBus, ModContainer modContainer) {
+    modContainer.registerConfig(ModConfig.Type.COMMON, DurabititinaConfig.SPEC, "durabititina-common.toml");
 
-        MinecraftForge.EVENT_BUS.register(this);
-        LOGGER.info("Durabititina mod loaded.");
-    }
+    modEventBus.addListener(this::onCommonSetup);
+    modEventBus.addListener(this::onLoadComplete);
 
-    
-    private void onLoadComplete(FMLLoadCompleteEvent event) {
-        event.enqueueWork(() -> {
-            DurabititinaItemRegistry.INSTANCE.scan();
-            LOGGER.info("Durabititina: scanned damageable items.");
-        });
-    }
+    NeoForge.EVENT_BUS.register(InfiniteDurabilityHandler.class);
+    LOGGER.info("Durabititina mod loaded.");
+  }
 
-    private void onClientSetup(FMLClientSetupEvent event) {
-        ModLoadingContext.get().registerExtensionPoint(
-            net.minecraftforge.client.ConfigScreenHandler.ConfigScreenFactory.class,
-            () -> new net.minecraftforge.client.ConfigScreenHandler.ConfigScreenFactory(
-                (mc, parent) -> new DurabititinaConfigScreen(parent)
-            )
-        );
-    }
+  private void onCommonSetup(FMLCommonSetupEvent event) {
+    LOGGER.info("Durabititina: Common setup initialized.");
+  }
+
+  private void onLoadComplete(FMLLoadCompleteEvent event) {
+    event.enqueueWork(() -> {
+      DurabititinaItemRegistry.INSTANCE.scan();
+      LOGGER.info("Durabititina: scanned damageable items.");
+    });
+  }
 }
