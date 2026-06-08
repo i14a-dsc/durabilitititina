@@ -1,7 +1,9 @@
 package dev.i14a.durabititina;
 
 import com.mojang.logging.LogUtils;
+import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.fml.DistExecutor;
 import net.minecraftforge.fml.ModLoadingContext;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.config.ModConfig;
@@ -20,26 +22,20 @@ public class DurabititinaMod {
 
         var bus = FMLJavaModLoadingContext.get().getModEventBus();
         bus.addListener(this::onLoadComplete);
-        bus.addListener(this::onClientSetup);
+
+        DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> {
+            bus.addListener(DurabititinaClientSetup::onClientSetup);
+        });
 
         MinecraftForge.EVENT_BUS.register(this);
         LOGGER.info("Durabititina mod loaded.");
     }
 
-    
+
     private void onLoadComplete(FMLLoadCompleteEvent event) {
         event.enqueueWork(() -> {
             DurabititinaItemRegistry.INSTANCE.scan();
             LOGGER.info("Durabititina: scanned damageable items.");
         });
-    }
-
-    private void onClientSetup(FMLClientSetupEvent event) {
-        ModLoadingContext.get().registerExtensionPoint(
-            net.minecraftforge.client.ConfigScreenHandler.ConfigScreenFactory.class,
-            () -> new net.minecraftforge.client.ConfigScreenHandler.ConfigScreenFactory(
-                (mc, parent) -> new DurabititinaConfigScreen(parent)
-            )
-        );
     }
 }
